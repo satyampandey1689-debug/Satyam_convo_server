@@ -7,7 +7,7 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 
-const { db, getSetting, setSetting } = require('./database');
+const { db, initDatabase, getSetting, setSetting } = require('./database');
 const {
   encryptSecret,
   maskToken,
@@ -475,9 +475,15 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[SATYAM CONVO] Server listening on http://0.0.0.0:${PORT}`);
-  emitLog('SERVER', `Server Connected on port ${PORT}`);
-  recoverInterruptedTasks();
-});
-
+initDatabase()
+  .then(() => {
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log(`[SATYAM CONVO] Server listening on http://0.0.0.0:${PORT}`);
+      emitLog('SERVER', `Server Connected on port ${PORT}`);
+      recoverInterruptedTasks();
+    });
+  })
+  .catch((err) => {
+    console.error('[SATYAM CONVO] Failed to initialize database:', err);
+    process.exit(1);
+  });
