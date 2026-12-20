@@ -1,0 +1,18 @@
+services:
+  satyam-convo-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.docker
+    container_name: satyam-convo-server
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    env_file:
+      - .env
+    volumes:
+      - satyam_convo_data:/app/data
+
+volumes:
+  satyam_convo_data:
